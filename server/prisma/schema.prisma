@@ -1,15 +1,146 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+// Fields stay camelCase in JS; @map gives snake_case columns so raw SQL (decision 6) needs no quoting.
+
+enum EventStatus {
+  draft
+  published
+  closed
+  cancelled
+}
+
+enum EventMode {
+  online
+  offline
+}
+
+enum FieldType {
+  short_text
+  long_text
+  email
+  phone
+  number
+  dropdown
+  radio
+  checkbox
+  date
+}
+
+// The organization is the login account; there are no separate users.
+model Organization {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String
+  passwordHash String   @map("password_hash")
+  logoUrl      String?  @map("logo_url")
+  description  String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  events Event[]
+
+  @@map("organizations")
+}
+
+model Event {
+  id                   String      @id @default(cuid())
+  orgId                String      @map("org_id")
+  slug                 String      @unique
+  name                 String
+  description          String
+  // Event category ("Workshop"), not to be confused with TicketCategory.
+  category             String
+  mode                 EventMode
+  venue                String?
+  onlineUrl            String?     @map("online_url")
+  startsAt             DateTime    @map("starts_at") @db.Timestamptz(3)
+  endsAt               DateTime    @map("ends_at") @db.Timestamptz(3)
+  organizerName        String      @map("organizer_name")
+  contactEmail         String      @map("contact_email")
+  contactPhone         String      @map("contact_phone")
+  logoUrl              String?     @map("logo_url")
+  bannerUrl            String?     @map("banner_url")
+  // Always read and saved with the event, so a column, not a table. Array order is display order.
+  galleryUrls          String[]    @default([]) @map("gallery_urls")
+  promoVideoUrl        String?     @map("promo_video_url")
+  status               EventStatus @default(draft)
+  landingPage          Json        @map("landing_page")
+  maxRegistrations     Int         @map("max_registrations")
+  registeredCount      Int         @default(0) @map("registered_count")
+  registrationOpensAt  DateTime    @map("registration_opens_at") @db.Timestamptz(3)
+  registrationClosesAt DateTime    @map("registration_closes_at") @db.Timestamptz(3)
+  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  org              Organization     @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  ticketCategories TicketCategory[]
+  formFields       FormField[]
+  registrations    Registration[]
+
+  @@index([orgId])
+  @@map("events")
+}
+
+model TicketCategory {
+  id              String   @id @default(cuid())
+  eventId         String   @map("event_id")
+  name            String
+  quantity        Int
+  registeredCount Int      @default(0) @map("registered_count")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@unique([eventId, name])
+  @@map("ticket_categories")
+}
+
+// Custom questions only. Name, email and phone are always asked and live as columns on Registration.
+model FormField {
+  id         String    @id @default(cuid())
+  eventId    String    @map("event_id")
+  label      String
+  type       FieldType
+  required   Boolean   @default(false)
+  // Choices for dropdown, radio and checkbox; empty for other types.
+  options    String[]  @default([])
+  position   Int
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@map("form_fields")
+}
+
+model Registration {
+  id               String   @id @default(cuid())
+  // The 8 nanoid chars; the REG- prefix is added only for display.
+  code             String   @unique
+  eventId          String   @map("event_id")
+  ticketCategoryId String   @map("ticket_category_id")
+  fullName         String   @map("full_name")
+  email            String
+  phone            String
+  // Keyed by FormField.id
+  answers          Json
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  // Restrict, so the database itself refuses to delete an event or ticket category that has registrations.
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: Restrict)
+
+  @@unique([eventId, email])
+  @@index([eventId, createdAt])
+  @@map("registrations")
 }

@@ -1,3 +1,13 @@
 node_modules
-.env
 dist
+dist-ssr
+.env
+*.local
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+Event Platform Hiring Assignment.pdf
+DECISIONS.md
+CLAUDE.md
