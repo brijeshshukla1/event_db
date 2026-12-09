@@ -1,0 +1,33 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "This is assignment",
+  "homepage": "https://github.com/brijeshshukla1/event_db#readme",
+  "bugs": {
+    "url": "https://github.com/brijeshshukla1/event_db/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brijeshshukla1/event_db.git"
+  },
+  "license": "ISC",
+  "author": "Brijesh Shukla",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node --watch --env-file=.env src/server.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  }
+}
