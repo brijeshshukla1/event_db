@@ -2,8 +2,8 @@
 
 Organizations sign up, create events, build a public landing page and a registration form for each event without writing code, set ticket categories with limited seats, publish a readable public link, and manage participants from a dashboard. All registrations are free.
 
-- Live site: `TODO: https://<your-site>.netlify.app`
-- API: `TODO: https://<your-api>.onrender.com/api/health`
+- Live site: https://eventdeskplatform.netlify.app
+- API: https://event-db-726t.onrender.com/api/health
 - Demo video: `TODO: link`
 
 ## Test credentials

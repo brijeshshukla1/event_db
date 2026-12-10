@@ -9,17 +9,17 @@
 
 # Proxy the API through Netlify so the browser only ever talks to one origin. The auth cookie
 # (httpOnly, Secure, SameSite=Lax) is then first-party; a direct call to another domain would
-# be cross-site and the browser would drop it. Replace YOUR-BACKEND-HOST with the deployed server.
+# be cross-site and the browser would drop it.
 [[redirects]]
   from = "/api/*"
-  to = "https://YOUR-BACKEND-HOST/api/:splat"
+  to = "https://event-db-726t.onrender.com/api/:splat"
   status = 200
   force = true
 
 # Uploaded images are saved as "/uploads/<file>" URLs and served by the server, not Netlify.
 [[redirects]]
   from = "/uploads/*"
-  to = "https://YOUR-BACKEND-HOST/uploads/:splat"
+  to = "https://event-db-726t.onrender.com/uploads/:splat"
   status = 200
   force = true
 
