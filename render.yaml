@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: event-api
+    runtime: node
+    region: singapore
+    plan: free
+    branch: main
+    # From the repo root so npm workspaces link shared/; cd server so Prisma finds prisma.config.ts.
+    buildCommand: npm ci && cd server && npx prisma generate && npx prisma migrate deploy
+    startCommand: npm --workspace server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      # sync: false means "ask for the value in the dashboard", so secrets never land in git.
+      - key: DATABASE_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
