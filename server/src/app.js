@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { AppError } from './lib/AppError.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { UPLOADS_DIR } from './middleware/upload.js';
 
 export const app = express();
 
@@ -11,6 +12,8 @@ export const app = express();
 app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
+// Outside /api so <img src="/uploads/..."> works directly; filenames are random UUIDs, so they can't be guessed.
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });

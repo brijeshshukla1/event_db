@@ -1,3 +1,4 @@
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { AppError } from '../lib/AppError.js';
 
@@ -10,6 +11,11 @@ export function errorHandler(err, req, res, next) {
   if (err instanceof ZodError) {
     const issues = err.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message }));
     return res.status(400).json({ error: 'Invalid request', issues });
+  }
+
+  if (err instanceof multer.MulterError) {
+    const message = err.code === 'LIMIT_FILE_SIZE' ? 'Image must be 2 MB or smaller' : err.message;
+    return res.status(400).json({ error: message });
   }
 
   // Malformed JSON body from express.json()
