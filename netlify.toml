@@ -1,0 +1,30 @@
+[build]
+  # Built from the repo root so npm workspaces can link shared/ and install zod once.
+  command = "npm --workspace client run build"
+  publish = "client/dist"
+
+[build.environment]
+  # Vite 8 needs Node 20.19+ or 22.12+.
+  NODE_VERSION = "22"
+
+# Proxy the API through Netlify so the browser only ever talks to one origin. The auth cookie
+# (httpOnly, Secure, SameSite=Lax) is then first-party; a direct call to another domain would
+# be cross-site and the browser would drop it. Replace YOUR-BACKEND-HOST with the deployed server.
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-BACKEND-HOST/api/:splat"
+  status = 200
+  force = true
+
+# Uploaded images are saved as "/uploads/<file>" URLs and served by the server, not Netlify.
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://YOUR-BACKEND-HOST/uploads/:splat"
+  status = 200
+  force = true
+
+# Every other path (/dashboard, /event/techfest-2027, ...) is a React Router route: serve the app shell.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
