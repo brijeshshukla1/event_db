@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { AppError } from './lib/AppError.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { UPLOADS_DIR } from './middleware/upload.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 
 export const app = express();
 
@@ -18,6 +19,8 @@ app.use('/uploads', express.static(UPLOADS_DIR));
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+app.use('/api/auth', authRouter);
 
 app.use((req, res) => {
   throw new AppError(404, `Route not found: ${req.method} ${req.path}`);
