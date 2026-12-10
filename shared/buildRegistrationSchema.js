@@ -1,21 +1,8 @@
 import { z } from 'zod';
 import { PHONE_PATTERN } from './patterns.js';
+import { FIELD_TYPES, TYPES_WITH_OPTIONS } from './fieldTypes.js';
 
-export { PHONE_PATTERN };
-
-export const FIELD_TYPES = {
-  short_text: 'Short text',
-  long_text: 'Long text',
-  email: 'Email',
-  phone: 'Phone',
-  number: 'Number',
-  dropdown: 'Dropdown',
-  radio: 'Radio buttons',
-  checkbox: 'Checkboxes',
-  date: 'Date',
-};
-
-export const TYPES_WITH_OPTIONS = ['dropdown', 'radio', 'checkbox'];
+export { PHONE_PATTERN, FIELD_TYPES, TYPES_WITH_OPTIONS };
 
 // HTML inputs send '' (text), false (unchecked single checkbox) or [] for "no answer".
 function toUndefinedIfEmpty(value) {

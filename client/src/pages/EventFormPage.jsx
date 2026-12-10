@@ -15,5 +15,5 @@ export function EventFormPage() {
   if (isPending) return <PageSpinner />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
-  return <FormBuilder eventId={event.id} savedFormFields={formFields} />;
+  return <FormBuilder event={event} savedFormFields={formFields} />;
 }

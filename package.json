@@ -1,0 +1,9 @@
+{
+  "name": "event-platform",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ]
+}

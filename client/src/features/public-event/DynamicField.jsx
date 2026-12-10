@@ -1,3 +1,4 @@
+import { Controller } from 'react-hook-form';
 import { Field } from '../../components/Field';
 import { Input } from '../../components/Input';
 import { Select } from '../../components/Select';
@@ -21,20 +22,32 @@ function ChoiceGroup({ formField, inputType, error, registration }) {
 }
 
 // Renders one organizer-defined question; validation comes from buildRegistrationSchema.
-export function DynamicField({ formField, register, error }) {
-  const registration = register(`answers.${formField.id}`);
+export function DynamicField({ formField, register, control, error }) {
+  // Dropdowns register through Controller below; registering twice would give the field two owners.
+  const registration = formField.type === 'dropdown' ? null : register(`answers.${formField.id}`);
   const common = { label: formField.label, required: formField.required, error, id: `field-${formField.id}` };
 
   switch (formField.type) {
     case 'long_text':
       return <Textarea rows={3} {...common} {...registration} />;
     case 'dropdown':
+      // The dropdown is a button and a list, not an <select>, so it is wired through Controller instead of register.
       return (
-        <Select
-          {...common}
-          placeholder="Choose one"
-          options={Object.fromEntries(formField.options.map((option) => [option, option]))}
-          {...registration}
+        <Controller
+          name={`answers.${formField.id}`}
+          control={control}
+          render={({ field }) => (
+            <Select
+              {...common}
+              placeholder="Choose one"
+              options={formField.options.map((option) => ({ value: option, label: option }))}
+              value={field.value ?? ''}
+              onChange={(option) => {
+                field.onChange(option);
+                field.onBlur();
+              }}
+            />
+          )}
         />
       );
     case 'radio':

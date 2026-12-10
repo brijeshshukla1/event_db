@@ -146,7 +146,7 @@ The server serves uploaded files at `GET /uploads/<name>` (outside `/api`).
   "stats": { "totalEvents": 4, "activeEvents": 2, "totalRegistrations": 130 },
   "upcomingEvents": [EventSummary],
   "pastEvents": [EventSummary],
-  "recentRegistrations": [{ "id", "code", "fullName", "email", "createdAt", "event": { "id", "name" } }]
+  "recentRegistrations": [{ "id", "code", "fullName", "email", "createdAt", "event": { "id", "name" }, "ticketCategory": { "name" } }]
 }
 ```
 - `activeEvents`: status `published` and `endsAt` in the future.

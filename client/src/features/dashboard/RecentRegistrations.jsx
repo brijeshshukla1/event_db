@@ -1,30 +1,52 @@
 import { Link } from 'react-router-dom';
-import { formatDateTime } from '../../lib/datetime';
+import { formatDateTime, formatTimeAgo } from '../../lib/datetime';
+
+const headCellClassName = 'border-b border-ink pb-2.5 pr-4 text-left font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted';
 
 export function RecentRegistrations({ registrations }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white">
-      <h2 className="border-b border-slate-200 px-4 py-3 font-semibold text-slate-900">Recent registrations</h2>
+    <section className="flex min-w-0 flex-col gap-4">
+      <h2 className="font-display text-[26px]">Recent registrations</h2>
+
       {registrations.length === 0 ? (
-        <p className="px-4 py-6 text-sm text-slate-500">Registrations will show up here as people sign up.</p>
+        <p className="border-t border-ink py-6 text-sm text-muted">People who register for your events will show up here.</p>
       ) : (
-        <ul className="divide-y divide-slate-100">
-          {registrations.map((registration) => (
-            <li key={registration.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="min-w-0">
-                <p className="truncate font-medium text-slate-900">{registration.fullName}</p>
-                <p className="truncate text-sm text-slate-500">{registration.email}</p>
-              </div>
-              <div className="shrink-0 text-right text-sm">
-                <Link to={`/events/${registration.event.id}`} className="text-indigo-700 hover:underline">
-                  {registration.event.name}
-                </Link>
-                <p className="text-xs text-slate-500">{formatDateTime(registration.createdAt)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[480px] border-separate border-spacing-0 text-sm">
+            <thead>
+              <tr>
+                <th scope="col" className={`${headCellClassName} w-[42%]`}>Participant</th>
+                <th scope="col" className={`${headCellClassName} w-[28%]`}>Event</th>
+                <th scope="col" className={`${headCellClassName} w-[16%]`}>Ticket</th>
+                <th scope="col" className={`${headCellClassName} w-[14%] pr-0 text-right`}>When</th>
+              </tr>
+            </thead>
+            <tbody>
+              {registrations.map((registration) => (
+                <tr key={registration.id} className="[&:not(:last-child)>td]:border-b [&>td]:border-line">
+                  <td className="py-[13px] pr-4">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-medium">{registration.fullName}</span>
+                      <span className="font-mono text-[11px] text-muted">{registration.email}</span>
+                    </div>
+                  </td>
+                  <td className="py-[13px] pr-4">
+                    <Link to={`/events/${registration.event.id}`} className="hover:text-ember">
+                      {registration.event.name}
+                    </Link>
+                  </td>
+                  <td className="py-[13px] pr-4">{registration.ticketCategory.name}</td>
+                  <td className="py-[13px] text-right font-mono text-xs text-muted">
+                    <time dateTime={registration.createdAt} title={formatDateTime(registration.createdAt)}>
+                      {formatTimeAgo(registration.createdAt)}
+                    </time>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -2,47 +2,58 @@ import { useQuery } from '@tanstack/react-query';
 import { getEventStats } from '../../api/events';
 import { ErrorState } from '../../components/ErrorState';
 import { Spinner } from '../../components/Spinner';
-import { StatCard } from '../dashboard/StatCard';
+import { formatDateTime } from '../../lib/datetime';
+import { ticketColor } from '../tickets/ticketColors';
 
-export function EventStats({ eventId }) {
+const labelClassName = 'font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted';
+
+function registrationWindowNote(event, now = new Date()) {
+  if (now < new Date(event.registrationOpensAt)) return `Opens ${formatDateTime(event.registrationOpensAt)}`;
+  if (now < new Date(event.registrationClosesAt)) return `Closes ${formatDateTime(event.registrationClosesAt)}`;
+  return 'Registration window has ended';
+}
+
+export function EventStats({ event }) {
   const { data: stats, isPending, error, refetch } = useQuery({
-    queryKey: ['eventStats', eventId],
-    queryFn: () => getEventStats(eventId),
+    queryKey: ['eventStats', event.id],
+    queryFn: () => getEventStats(event.id),
   });
 
-  if (isPending) return <Spinner className="text-indigo-600" />;
+  if (isPending) return <Spinner />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Total registrations" value={stats.totalRegistrations} />
-        <StatCard label="Seats remaining" value={stats.seatsRemaining} />
-        <StatCard label="Event capacity" value={stats.maxRegistrations} />
+    <section aria-label="Summary" className="grid border-y border-ink sm:grid-cols-3">
+      <div className="flex flex-col gap-1.5 border-line py-5 sm:border-r sm:pr-5">
+        <span className={labelClassName}>Registrations</span>
+        <span className="font-display text-5xl leading-none">{stats.totalRegistrations}</span>
+        <span className="text-[13px] text-muted">{registrationWindowNote(event)}</span>
       </div>
-      {stats.byTicketCategory.length > 0 && (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <h3 className="mb-3 text-sm font-semibold text-slate-900">Registrations by ticket</h3>
-          <ul className="space-y-3">
-            {stats.byTicketCategory.map((ticketCategory) => (
-              <li key={ticketCategory.id}>
-                <div className="mb-1 flex justify-between text-sm">
-                  <span className="text-slate-700">{ticketCategory.name}</span>
-                  <span className="text-slate-500">
-                    {ticketCategory.registeredCount} / {ticketCategory.quantity}
-                  </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full bg-indigo-500"
-                    style={{ width: `${Math.min(100, (ticketCategory.registeredCount / ticketCategory.quantity) * 100)}%` }}
-                  />
-                </div>
+      <div className="flex flex-col gap-1.5 border-line py-5 sm:border-r sm:px-5">
+        <span className={labelClassName}>Seats left</span>
+        <span className="font-display text-5xl leading-none">{stats.seatsRemaining}</span>
+        <span className="text-[13px] text-muted">of {stats.maxRegistrations} total</span>
+      </div>
+      <div className="flex flex-col justify-center gap-2.5 py-5 sm:pl-5">
+        <span className={labelClassName}>By ticket</span>
+        {stats.byTicketCategory.length === 0 ? (
+          <span className="text-[13px] text-muted">No ticket categories yet</span>
+        ) : (
+          <ul className="flex flex-col gap-1.5 text-[13px]">
+            {stats.byTicketCategory.map((ticketCategory, index) => (
+              <li key={ticketCategory.id} className="flex justify-between gap-3">
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-2 shrink-0" style={{ backgroundColor: ticketColor(index) }} />
+                  {ticketCategory.name}
+                </span>
+                <span className="font-mono text-xs text-muted">
+                  {ticketCategory.registeredCount} / {ticketCategory.quantity}
+                </span>
               </li>
             ))}
           </ul>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </section>
   );
 }

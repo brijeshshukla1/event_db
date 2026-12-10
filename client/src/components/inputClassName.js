@@ -1,4 +1,4 @@
 export const inputClassName = (hasError) =>
-  `block w-full rounded-md border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 disabled:bg-slate-100 ${
-    hasError ? 'border-red-400 focus:ring-red-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-100'
+  `block w-full rounded-[3px] border bg-field px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 disabled:bg-card ${
+    hasError ? 'border-ember focus:ring-ember/20' : 'border-line focus:border-ink focus:ring-ink/10'
   }`;

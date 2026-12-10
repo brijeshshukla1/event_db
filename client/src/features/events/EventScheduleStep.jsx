@@ -1,66 +1,84 @@
-import { useFormContext } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { Input } from '../../components/Input';
-import { Textarea } from '../../components/Textarea';
+import { DateTimeField } from './DateTimeField';
+import { EventSectionHeading } from './EventSectionHeading';
 
 export function EventScheduleStep() {
-  const { register, watch, formState: { errors } } = useFormContext();
-  const mode = watch('mode');
+  const { register, control, formState: { errors } } = useFormContext();
+  const mode = useWatch({ control, name: 'mode' });
+
+  const dateTimeField = (name, label) => (
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <DateTimeField
+          id={name}
+          label={label}
+          value={field.value}
+          // Pickers have no blur of their own; marking the field touched lets onTouched validation run.
+          onChange={(nextValue) => {
+            field.onChange(nextValue);
+            field.onBlur();
+          }}
+          error={errors[name]?.message}
+          disablePast
+        />
+      )}
+    />
+  );
 
   return (
-    <div className="space-y-6">
-      <fieldset className="space-y-4">
-        <legend className="mb-2 text-sm font-semibold text-slate-900">When (India Standard Time)</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="Starts" type="datetime-local" required error={errors.startsAt?.message} {...register('startsAt')} />
-          <Input label="Ends" type="datetime-local" required error={errors.endsAt?.message} {...register('endsAt')} />
+    <>
+      <section className="flex flex-col gap-4">
+        <EventSectionHeading aside="India Standard Time">When</EventSectionHeading>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {dateTimeField('startsAt', 'Starts')}
+          {dateTimeField('endsAt', 'Ends')}
         </div>
-      </fieldset>
+      </section>
 
-      <fieldset className="space-y-4">
-        <legend className="mb-2 text-sm font-semibold text-slate-900">Where</legend>
+      <section className="flex flex-col gap-4">
+        <EventSectionHeading aside={mode === 'online' ? 'Online' : 'In person'}>Where</EventSectionHeading>
         {mode === 'online' ? (
           <Input
             label="Meeting link"
             type="url"
-            required
             placeholder="https://meet.google.com/..."
-            hint="Shown to participants on the event page"
+            hint="Shown to participants on the event page."
             error={errors.onlineUrl?.message}
             {...register('onlineUrl')}
           />
         ) : (
-          <Textarea label="Venue / location" required rows={2} error={errors.venue?.message} {...register('venue')} />
+          <Input
+            label="Venue and address"
+            placeholder="Main Auditorium, Plot 11, Techzone IV, Greater Noida"
+            hint="Shown on the event page and in the confirmation email."
+            error={errors.venue?.message}
+            {...register('venue')}
+          />
         )}
-      </fieldset>
+      </section>
 
-      <fieldset className="space-y-4">
-        <legend className="mb-2 text-sm font-semibold text-slate-900">Registration</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Opens"
-            type="datetime-local"
-            required
-            error={errors.registrationOpensAt?.message}
-            {...register('registrationOpensAt')}
-          />
-          <Input
-            label="Closes"
-            type="datetime-local"
-            required
-            error={errors.registrationClosesAt?.message}
-            {...register('registrationClosesAt')}
-          />
+      <section className="flex flex-col gap-4">
+        <EventSectionHeading>Registration</EventSectionHeading>
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {dateTimeField('registrationOpensAt', 'Opens')}
+          {dateTimeField('registrationClosesAt', 'Closes')}
         </div>
         <Input
-          label="Maximum registrations for the event"
+          label="Total seats"
           type="number"
           min={1}
-          required
-          hint="Ticket categories share this limit; registrations stop when either runs out."
+          className="max-w-48 font-mono"
           error={errors.maxRegistrations?.message}
           {...register('maxRegistrations')}
         />
-      </fieldset>
-    </div>
+        <p className="text-[13px] leading-normal text-muted">
+          Registrations stop on their own when seats run out or the closing date passes. You split seats into ticket
+          categories (General, Student, VIP...) after this.
+        </p>
+      </section>
+    </>
   );
 }

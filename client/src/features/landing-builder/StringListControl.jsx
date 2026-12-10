@@ -17,7 +17,7 @@ export function StringListControl({ field, value, onChange }) {
               value={text}
               onChange={(changeEvent) => updateAt(index, changeEvent.target.value)}
             />
-            <Button variant="ghost" size="sm" className="text-red-600" onClick={() => onChange(value.filter((_, position) => position !== index))}>
+            <Button variant="ghost" size="sm" className="text-ember-deep" onClick={() => onChange(value.filter((_, position) => position !== index))}>
               Remove
             </Button>
           </div>

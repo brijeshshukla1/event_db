@@ -12,7 +12,7 @@ export function Spinner({ size = 'md', className = '' }) {
 
 export function PageSpinner() {
   return (
-    <div className="flex justify-center py-20 text-indigo-600">
+    <div className="flex justify-center py-20 text-ink">
       <Spinner size="lg" />
     </div>
   );

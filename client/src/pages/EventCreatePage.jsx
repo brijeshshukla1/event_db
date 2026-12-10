@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createEvent } from '../api/events';
-import { PageHeader } from '../components/PageHeader';
 import { useCurrentOrg } from '../features/auth/useCurrentOrg';
 import { EventForm } from '../features/events/EventForm';
 import { EMPTY_EVENT_FORM } from '../features/events/eventSchema';
@@ -30,11 +29,26 @@ export function EventCreatePage() {
   };
 
   return (
-    <div className="max-w-3xl">
-      <PageHeader title="Create event" description="Saved as a draft. You can add tickets, a form and a landing page next." />
+    <div className="mx-auto flex max-w-[1120px] flex-col gap-7">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2.5">
+          <nav aria-label="Breadcrumb" className="font-mono text-[11px] uppercase tracking-wider text-muted">
+            <Link to="/events" className="underline hover:text-ink">
+              Events
+            </Link>
+            {' / '}New
+          </nav>
+          <h1 className="font-display text-[46px] leading-none tracking-tight">New event</h1>
+        </div>
+        <span className="flex items-center gap-2 text-[13px] text-muted">
+          <span className="h-[7px] w-[7px] rounded-full bg-good" />
+          Starts as a draft · only you can see it
+        </span>
+      </header>
+
       <EventForm
         defaultValues={defaultValues}
-        submitLabel="Create event"
+        submitLabel="Save & set up tickets →"
         onSubmit={(event) => createMutation.mutate(event)}
         isSubmitting={createMutation.isPending}
         submitError={createMutation.error}

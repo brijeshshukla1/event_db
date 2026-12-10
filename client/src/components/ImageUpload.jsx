@@ -27,22 +27,22 @@ export function ImageUpload({ label, value, onChange, hint, error }) {
   return (
     <Field label={label} hint={hint ?? 'JPG, PNG or WebP, up to 2 MB'} error={sizeError || error}>
       <div className="flex items-center gap-4">
-        <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-50">
+        <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-[3px] border border-line bg-card">
           {upload.isPending ? (
-            <Spinner className="text-indigo-600" />
+            <Spinner />
           ) : value ? (
             <img src={value} alt="" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-xs text-slate-400">No image</span>
+            <span className="text-xs text-muted">No image</span>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          <label className="cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          <label className="flex h-9 cursor-pointer items-center rounded-[3px] border border-line px-3 text-sm font-medium hover:border-ink">
             {value ? 'Replace' : 'Upload'}
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={handleFile} />
           </label>
           {value && (
-            <button type="button" className="px-2 text-sm text-red-600 hover:underline" onClick={() => onChange('')}>
+            <button type="button" className="px-2 text-sm text-ember-deep hover:underline" onClick={() => onChange('')}>
               Remove
             </button>
           )}

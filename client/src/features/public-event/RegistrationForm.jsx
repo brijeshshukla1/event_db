@@ -16,7 +16,7 @@ export function RegistrationForm({ slug, ticketCategories, formFields, isPreview
   const queryClient = useQueryClient();
   // Same schema the server validates with (decision 10), so both sides agree on every rule.
   const schema = useMemo(() => buildRegistrationSchema(formFields), [formFields]);
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, control, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { ticketCategoryId: ticketCategories.length === 1 ? ticketCategories[0].id : '' },
   });
@@ -71,7 +71,7 @@ export function RegistrationForm({ slug, ticketCategories, formFields, isPreview
       </div>
 
       {formFields.map((formField) => (
-        <DynamicField key={formField.id} formField={formField} register={register} error={errors.answers?.[formField.id]?.message} />
+        <DynamicField key={formField.id} formField={formField} register={register} control={control} error={errors.answers?.[formField.id]?.message} />
       ))}
 
       <InlineError error={registerMutation.error} />

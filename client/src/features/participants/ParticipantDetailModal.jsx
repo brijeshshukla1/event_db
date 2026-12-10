@@ -21,7 +21,7 @@ export function ParticipantDetailModal({ eventId, registrationId, onClose }) {
       {isPending && <PageSpinner />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {registration && (
-        <dl className="divide-y divide-slate-100 text-sm">
+        <dl className="divide-y divide-line text-sm">
           {[
             ['Registration ID', formatRegistrationCode(registration.code)],
             ['Full name', registration.fullName],
@@ -32,8 +32,8 @@ export function ParticipantDetailModal({ eventId, registrationId, onClose }) {
             ...registration.answers.map((answer) => [answer.label, formatAnswer(answer.value)]),
           ].map(([label, value]) => (
             <div key={label} className="grid grid-cols-3 gap-3 py-2">
-              <dt className="text-slate-500">{label}</dt>
-              <dd className="col-span-2 break-words text-slate-900">{value}</dd>
+              <dt className="text-muted">{label}</dt>
+              <dd className="col-span-2 break-words">{value}</dd>
             </div>
           ))}
         </dl>

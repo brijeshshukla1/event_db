@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Button } from '../../components/Button';
 
 export function PublicLink({ slug }) {
   const [isCopied, setIsCopied] = useState(false);
@@ -12,13 +11,13 @@ export function PublicLink({ slug }) {
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 py-1 pl-3 pr-1">
-      <a href={url} target="_blank" rel="noreferrer" className="truncate text-sm text-indigo-700 hover:underline">
-        {url}
+    <div className="flex min-w-0 max-w-full items-center gap-2 rounded-[3px] border border-line bg-field py-1 pl-3.5 pr-1">
+      <a href={url} target="_blank" rel="noreferrer" className="truncate font-mono text-[13px] hover:text-ember">
+        {`${window.location.host}/event/${slug}`}
       </a>
-      <Button variant="secondary" size="sm" onClick={copy}>
+      <button type="button" onClick={copy} className="h-9 shrink-0 rounded-[2px] bg-ink px-3 text-[13px] font-medium text-paper hover:bg-ink/85">
         {isCopied ? 'Copied' : 'Copy'}
-      </Button>
+      </button>
     </div>
   );
 }

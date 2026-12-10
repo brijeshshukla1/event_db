@@ -1,25 +1,29 @@
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Link } from 'react-router-dom';
 import { Button } from '../../components/Button';
 import { InlineError } from '../../components/ErrorState';
 import { EventBasicsStep } from './EventBasicsStep';
 import { EventMediaStep } from './EventMediaStep';
 import { EventOrganizerStep } from './EventOrganizerStep';
+import { EventPreviewCard } from './EventPreviewCard';
 import { EventScheduleStep } from './EventScheduleStep';
+import { EventStepper } from './EventStepper';
 import { eventFormSchema, toEventPayload } from './eventSchema';
 
 const STEPS = [
   { title: 'Basics', Component: EventBasicsStep, fields: ['name', 'category', 'mode', 'description'] },
   {
-    title: 'Date, place & registration',
+    title: 'When & where',
     Component: EventScheduleStep,
     fields: ['startsAt', 'endsAt', 'venue', 'onlineUrl', 'registrationOpensAt', 'registrationClosesAt', 'maxRegistrations'],
   },
-  { title: 'Organizer & contact', Component: EventOrganizerStep, fields: ['organizerName', 'contactEmail', 'contactPhone'] },
+  { title: 'Organizer', Component: EventOrganizerStep, fields: ['organizerName', 'contactEmail', 'contactPhone'] },
   { title: 'Media', Component: EventMediaStep, fields: ['bannerUrl', 'logoUrl', 'galleryUrls', 'promoVideoUrl'] },
 ];
 
+// The create wizard. Editing an existing event uses EventDetailsForm, which shows these steps on one page.
 export function EventForm({ defaultValues, submitLabel, onSubmit, isSubmitting, submitError }) {
   const [stepIndex, setStepIndex] = useState(0);
   const form = useForm({ resolver: zodResolver(eventFormSchema), defaultValues, mode: 'onTouched' });
@@ -41,44 +45,41 @@ export function EventForm({ defaultValues, submitLabel, onSubmit, isSubmitting, 
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit((values) => onSubmit(toEventPayload(values)), showFirstInvalidStep)} noValidate>
-        <ol className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {STEPS.map((stepItem, index) => (
-            <li key={stepItem.title}>
-              <button
-                type="button"
-                onClick={() => index < stepIndex && setStepIndex(index)}
-                className={`w-full border-t-4 pt-2 text-left text-xs font-medium sm:text-sm ${
-                  index <= stepIndex ? 'border-indigo-600 text-indigo-700' : 'border-slate-200 text-slate-400'
-                }`}
-              >
-                Step {index + 1}
-                <span className="block text-slate-700">{stepItem.title}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+      <div className="flex flex-col gap-7">
+        <EventStepper steps={STEPS} stepIndex={stepIndex} onStepClick={setStepIndex} />
 
-        <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
-          <step.Component />
-        </div>
+        <div className="flex flex-wrap items-start gap-10">
+          <form
+            onSubmit={form.handleSubmit((values) => onSubmit(toEventPayload(values)), showFirstInvalidStep)}
+            noValidate
+            className="flex min-w-0 flex-[1.6_1_520px] flex-col gap-7"
+          >
+            <step.Component isCreating />
 
-        <div className="mt-4 space-y-3">
-          <InlineError error={submitError} />
-          <div className="flex justify-between gap-2">
-            <Button variant="secondary" disabled={stepIndex === 0} onClick={() => setStepIndex(stepIndex - 1)}>
-              Back
-            </Button>
-            {isLastStep ? (
-              <Button type="submit" isLoading={isSubmitting}>
-                {submitLabel}
-              </Button>
-            ) : (
-              <Button onClick={goNext}>Next</Button>
-            )}
-          </div>
+            <InlineError error={submitError} />
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink pt-5">
+              {stepIndex > 0 ? (
+                <Button variant="secondary" onClick={() => setStepIndex(stepIndex - 1)}>
+                  ← Back
+                </Button>
+              ) : (
+                <Link to="/events" className="text-sm text-muted hover:text-ink">
+                  Cancel
+                </Link>
+              )}
+              {isLastStep ? (
+                <Button type="submit" isLoading={isSubmitting}>
+                  {submitLabel}
+                </Button>
+              ) : (
+                <Button onClick={goNext}>Next: {STEPS[stepIndex + 1].title} →</Button>
+              )}
+            </div>
+          </form>
+
+          <EventPreviewCard />
         </div>
-      </form>
+      </div>
     </FormProvider>
   );
 }

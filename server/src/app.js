@@ -6,6 +6,10 @@ import { AppError } from './lib/AppError.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { UPLOADS_DIR } from './middleware/upload.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { uploadsRouter } from './modules/uploads/uploads.routes.js';
+import { eventsRouter } from './modules/events/events.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { publicRouter } from './modules/public/public.routes.js';
 
 export const app = express();
 
@@ -21,6 +25,10 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/uploads', uploadsRouter);
+app.use('/api/events', eventsRouter);
+app.use('/api/dashboard', dashboardRouter);
+app.use('/api/public', publicRouter);
 
 app.use((req, res) => {
   throw new AppError(404, `Route not found: ${req.method} ${req.path}`);

@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorState } from '../../components/ErrorState';
 import { Spinner } from '../../components/Spinner';
+import { PublicLink } from '../events/PublicLink';
 import { ParticipantDetailModal } from './ParticipantDetailModal';
 import { ParticipantFilters } from './ParticipantFilters';
 import { ParticipantsTable } from './ParticipantsTable';
@@ -13,8 +14,9 @@ import { useDebouncedValue } from './useDebouncedValue';
 
 const PAGE_SIZE = 20;
 const NO_FILTERS = { search: '', ticketCategoryId: '', from: '', to: '' };
+const exportClassName = 'flex h-10 items-center rounded-[3px] border border-line px-3.5 text-[13px] font-medium';
 
-export function ParticipantManager({ eventId }) {
+export function ParticipantManager({ event }) {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [page, setPage] = useState(1);
   const [selectedRegistrationId, setSelectedRegistrationId] = useState(null);
@@ -22,13 +24,13 @@ export function ParticipantManager({ eventId }) {
   const activeFilters = { ...filters, search: debouncedSearch.trim() };
 
   const ticketCategoriesQuery = useQuery({
-    queryKey: ['ticketCategories', eventId],
-    queryFn: () => listTicketCategories(eventId),
+    queryKey: ['ticketCategories', event.id],
+    queryFn: () => listTicketCategories(event.id),
   });
 
   const registrationsQuery = useQuery({
-    queryKey: ['registrations', eventId, activeFilters, page],
-    queryFn: () => listRegistrations(eventId, { ...activeFilters, page, pageSize: PAGE_SIZE }),
+    queryKey: ['registrations', event.id, activeFilters, page],
+    queryFn: () => listRegistrations(event.id, { ...activeFilters, page, pageSize: PAGE_SIZE }),
     // Keep showing the current page while the next one loads, instead of flashing a spinner.
     placeholderData: keepPreviousData,
   });
@@ -43,45 +45,59 @@ export function ParticipantManager({ eventId }) {
   const pageCount = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">
-          Participants {data && <span className="font-normal text-slate-500">({data.total})</span>}
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="font-display text-[28px]">
+          Participants {data && <span className="font-mono text-[13px] text-muted">{data.total}</span>}
         </h2>
-        <a
-          href={registrationsExportUrl(eventId, activeFilters)}
-          className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
-          Export CSV
-        </a>
+        {data?.total > 0 ? (
+          <a href={registrationsExportUrl(event.id, activeFilters)} className={`${exportClassName} hover:border-ink`}>
+            Export CSV
+          </a>
+        ) : (
+          <span aria-disabled="true" className={`${exportClassName} cursor-not-allowed text-muted`}>
+            Export CSV
+          </span>
+        )}
       </div>
 
       <ParticipantFilters filters={filters} ticketCategories={ticketCategoriesQuery.data ?? []} onChange={changeFilters} />
 
-      {isPending && <Spinner className="text-indigo-600" />}
+      {isPending && <Spinner />}
       {error && <ErrorState error={error} onRetry={refetch} />}
-      {data && data.registrations.length === 0 && (
-        <EmptyState
-          title={hasFilters ? 'No participants match these filters' : 'No registrations yet'}
-          description={hasFilters ? 'Try a different search or clear the filters.' : 'Share the public link to start collecting registrations.'}
-          action={hasFilters && <Button variant="secondary" onClick={() => changeFilters(NO_FILTERS)}>Clear filters</Button>}
-        />
-      )}
-      {data && data.registrations.length > 0 && (
+      {data?.registrations.length === 0 &&
+        (hasFilters ? (
+          <EmptyState
+            title="No participants match these filters."
+            description="Try a different search or clear the filters."
+            action={<Button variant="secondary" onClick={() => changeFilters(NO_FILTERS)}>Clear filters</Button>}
+          />
+        ) : (
+          <EmptyState
+            title="No one has registered yet."
+            description={
+              event.status === 'draft'
+                ? 'Publish the event, then share its link. Registrations show up here the moment they come in.'
+                : 'Share the link below. Registrations show up here the moment they come in.'
+            }
+            action={event.status !== 'draft' && <PublicLink slug={event.slug} />}
+          />
+        ))}
+      {data?.registrations.length > 0 && (
         <>
           <div className={isFetching ? 'opacity-60' : ''}>
             <ParticipantsTable registrations={data.registrations} onSelect={setSelectedRegistrationId} />
           </div>
-          <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>
+          <div className="flex items-center justify-between text-sm text-muted">
+            <span className="font-mono text-xs">
               Page {page} of {pageCount}
             </span>
             <div className="flex gap-2">
               <Button variant="secondary" size="sm" disabled={page === 1} onClick={() => setPage(page - 1)}>
-                Previous
+                ← Previous
               </Button>
               <Button variant="secondary" size="sm" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>
-                Next
+                Next →
               </Button>
             </div>
           </div>
@@ -90,11 +106,11 @@ export function ParticipantManager({ eventId }) {
 
       {selectedRegistrationId && (
         <ParticipantDetailModal
-          eventId={eventId}
+          eventId={event.id}
           registrationId={selectedRegistrationId}
           onClose={() => setSelectedRegistrationId(null)}
         />
       )}
-    </div>
+    </section>
   );
 }

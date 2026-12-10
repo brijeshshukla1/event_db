@@ -8,11 +8,11 @@ export function ListControl({ field, value, onChange, idPrefix }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm font-medium text-slate-700">{field.label}</p>
+      <p className="text-[13px] font-medium">{field.label}</p>
       {value.map((item, index) => (
-        <div key={index} className="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-3">
+        <div key={index} className="space-y-3 rounded-[3px] border border-line bg-card/50 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span className="font-mono text-[10.5px] font-medium uppercase tracking-wider text-muted">
               {field.itemLabel} {index + 1}
             </span>
             <div className="flex">
@@ -22,7 +22,7 @@ export function ListControl({ field, value, onChange, idPrefix }) {
               <Button variant="ghost" size="sm" disabled={index === value.length - 1} onClick={() => onChange(moveItem(value, index, 1))}>
                 Down
               </Button>
-              <Button variant="ghost" size="sm" className="text-red-600" onClick={() => onChange(value.filter((_, position) => position !== index))}>
+              <Button variant="ghost" size="sm" className="text-ember-deep" onClick={() => onChange(value.filter((_, position) => position !== index))}>
                 Remove
               </Button>
             </div>

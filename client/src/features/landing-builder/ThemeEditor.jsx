@@ -1,50 +1,103 @@
 import { FONT_FAMILIES, TEMPLATES } from '@shared/sectionTypes';
-import { Field } from '../../components/Field';
-import { Select } from '../../components/Select';
+import { controlHeadingClassName } from './controlHeadingClassName';
 
-const PRESET_COLORS = ['#4f46e5', '#0891b2', '#059669', '#d97706', '#dc2626', '#db2777', '#0f172a'];
+const SWATCHES = [
+  { name: 'Vermilion', color: '#e04a2b' },
+  { name: 'Ink', color: '#1c1a17' },
+  { name: 'Forest', color: '#2f6b3a' },
+  { name: 'Cobalt', color: '#2d5bd7' },
+  { name: 'Plum', color: '#7a3e7a' },
+  { name: 'Ochre', color: '#b07a12' },
+];
+
+const FONT_SAMPLES = { sans: 'font-ui', serif: 'font-display', mono: 'font-mono' };
+
+
+// TEMPLATES labels read "Classic (banner image header)": the name before the bracket, the hint inside it.
+function splitTemplateLabel(label) {
+  const [name, hint = ''] = label.split(' (');
+  return { name, hint: hint.replace(')', '') };
+}
 
 export function ThemeEditor({ landingPage, onChange }) {
-  const updateTheme = (changes) => onChange({ ...landingPage, theme: { ...landingPage.theme, ...changes } });
+  const { theme } = landingPage;
+  const updateTheme = (changes) => onChange({ ...landingPage, theme: { ...theme, ...changes } });
 
   return (
-    <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
-      <h3 className="font-semibold text-slate-900">Appearance</h3>
-      <Select
-        label="Template"
-        id="landing-template"
-        options={TEMPLATES}
-        value={landingPage.template}
-        onChange={(changeEvent) => onChange({ ...landingPage, template: changeEvent.target.value })}
-      />
-      <Field label="Brand color" htmlFor="landing-color">
-        <div className="flex flex-wrap items-center gap-2">
-          {PRESET_COLORS.map((color) => (
-            <button
-              key={color}
-              type="button"
-              aria-label={`Use color ${color}`}
-              className={`h-8 w-8 rounded-full border-2 ${landingPage.theme.primaryColor === color ? 'border-slate-900' : 'border-white shadow'}`}
-              style={{ backgroundColor: color }}
-              onClick={() => updateTheme({ primaryColor: color })}
-            />
-          ))}
-          <input
-            id="landing-color"
-            type="color"
-            className="h-8 w-12 cursor-pointer rounded border border-slate-300"
-            value={landingPage.theme.primaryColor}
-            onChange={(changeEvent) => updateTheme({ primaryColor: changeEvent.target.value })}
-          />
+    <>
+      <section className="flex flex-col gap-2.5">
+        <h2 className={controlHeadingClassName}>Template</h2>
+        <div className="grid grid-cols-2 gap-2.5">
+          {Object.entries(TEMPLATES).map(([template, label]) => {
+            const { name, hint } = splitTemplateLabel(label);
+            const isSelected = landingPage.template === template;
+            return (
+              <button
+                key={template}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => onChange({ ...landingPage, template })}
+                className={`flex flex-col gap-2 rounded p-2 text-left ${isSelected ? 'border-[1.5px] border-ink bg-field' : 'border border-line hover:border-ink'}`}
+              >
+                <span
+                  className={`flex h-14 items-end rounded-[3px] p-2 font-display text-2xl leading-none ${template === 'classic' ? 'bg-ink text-paper' : 'justify-center border border-line bg-paper'}`}
+                >
+                  Aa
+                </span>
+                <span className="text-[13px] font-medium">{name}</span>
+                <span className="text-[11px] leading-tight text-muted">{hint}</span>
+              </button>
+            );
+          })}
         </div>
-      </Field>
-      <Select
-        label="Font"
-        id="landing-font"
-        options={FONT_FAMILIES}
-        value={landingPage.theme.fontFamily}
-        onChange={(changeEvent) => updateTheme({ fontFamily: changeEvent.target.value })}
-      />
-    </div>
+      </section>
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className={controlHeadingClassName}>Brand colour</h2>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {SWATCHES.map((swatch) => {
+            const isSelected = theme.primaryColor.toLowerCase() === swatch.color;
+            return (
+              <button
+                key={swatch.color}
+                type="button"
+                aria-label={swatch.name}
+                aria-pressed={isSelected}
+                onClick={() => updateTheme({ primaryColor: swatch.color })}
+                className={`h-9 w-9 rounded-full border-[3px] ${isSelected ? 'border-paper ring-[1.5px] ring-ink' : ''}`}
+                style={{ backgroundColor: swatch.color, borderColor: isSelected ? undefined : swatch.color }}
+              />
+            );
+          })}
+          <label className="flex h-9 cursor-pointer items-center gap-2 rounded-[3px] border border-line px-2 text-xs text-muted hover:border-ink">
+            <input
+              type="color"
+              aria-label="Custom colour"
+              value={theme.primaryColor}
+              onChange={(changeEvent) => updateTheme({ primaryColor: changeEvent.target.value })}
+              className="h-5 w-5 cursor-pointer border-0 bg-transparent p-0"
+            />
+            Custom
+          </label>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-2.5">
+        <h2 className={controlHeadingClassName}>Font</h2>
+        <div role="group" aria-label="Font" className="grid grid-cols-3 overflow-hidden rounded-[3px] border border-ink">
+          {Object.entries(FONT_FAMILIES).map(([fontFamily, label]) => (
+            <button
+              key={fontFamily}
+              type="button"
+              aria-pressed={theme.fontFamily === fontFamily}
+              onClick={() => updateTheme({ fontFamily })}
+              className={`h-[38px] text-[13px] font-medium ${FONT_SAMPLES[fontFamily]} ${theme.fontFamily === fontFamily ? 'bg-ink text-paper' : 'bg-field hover:bg-card'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

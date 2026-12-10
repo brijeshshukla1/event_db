@@ -1,76 +1,51 @@
-import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createTicketCategory, listTicketCategories } from '../../api/ticketCategories';
-import { Button } from '../../components/Button';
-import { EmptyState } from '../../components/EmptyState';
+import { useQuery } from '@tanstack/react-query';
+import { listTicketCategories } from '../../api/ticketCategories';
 import { ErrorState } from '../../components/ErrorState';
 import { PageSpinner } from '../../components/Spinner';
-import { TicketCategoryForm } from './TicketCategoryForm';
+import { AddTicketCategory } from './AddTicketCategory';
+import { TicketAllocation } from './TicketAllocation';
 import { TicketCategoryRow } from './TicketCategoryRow';
+import { TicketFormPreview } from './TicketFormPreview';
 
 export function TicketCategoryManager({ event }) {
-  const [isAdding, setIsAdding] = useState(false);
-  const queryClient = useQueryClient();
   const { data: ticketCategories, isPending, error, refetch } = useQuery({
     queryKey: ['ticketCategories', event.id],
     queryFn: () => listTicketCategories(event.id),
   });
 
-  const createMutation = useMutation({
-    mutationFn: (values) => createTicketCategory(event.id, values),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['ticketCategories', event.id] });
-      setIsAdding(false);
-    },
-  });
-
   if (isPending) return <PageSpinner />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
-  const totalSeats = ticketCategories.reduce((sum, ticketCategory) => sum + ticketCategory.quantity, 0);
+  const allocated = ticketCategories.reduce((sum, ticketCategory) => sum + ticketCategory.quantity, 0);
+  const unallocated = event.maxRegistrations - allocated;
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <div className="rounded-lg bg-indigo-50 p-4 text-sm text-indigo-900">
-        Event limit: <strong>{event.maxRegistrations}</strong> registrations. Ticket seats add up to{' '}
-        <strong>{totalSeats}</strong>.{' '}
-        {totalSeats > event.maxRegistrations
-          ? 'Registrations stop at the event limit even if some tickets still have seats.'
-          : 'Registrations stop when a ticket runs out or the event limit is reached.'}
+    <div className="flex flex-wrap items-start gap-10">
+      <div className="flex min-w-0 flex-[1.7_1_560px] flex-col gap-6">
+        <TicketAllocation ticketCategories={ticketCategories} limit={event.maxRegistrations} />
+
+        {ticketCategories.length === 0 ? (
+          <p className="border-t border-ink py-6 text-sm leading-normal text-muted">
+            No ticket categories yet. Add at least one (General, Student Pass, VIP...) before publishing.
+          </p>
+        ) : (
+          <ul className="border-t border-ink">
+            {ticketCategories.map((ticketCategory, index) => (
+              <TicketCategoryRow
+                // Remount when the server copy changes, so the in-place inputs start from the saved values.
+                key={`${ticketCategory.id}-${ticketCategory.name}-${ticketCategory.quantity}`}
+                eventId={event.id}
+                ticketCategory={ticketCategory}
+                index={index}
+              />
+            ))}
+          </ul>
+        )}
+
+        <AddTicketCategory eventId={event.id} startingQuantity={unallocated > 0 ? unallocated : 10} />
       </div>
 
-      {ticketCategories.length === 0 && !isAdding ? (
-        <EmptyState
-          title="No ticket categories yet"
-          description="Add at least one (for example General, Student Pass or VIP) before publishing the event."
-          action={<Button onClick={() => setIsAdding(true)}>Add ticket category</Button>}
-        />
-      ) : (
-        <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-          {ticketCategories.map((ticketCategory) => (
-            <TicketCategoryRow key={ticketCategory.id} eventId={event.id} ticketCategory={ticketCategory} />
-          ))}
-        </ul>
-      )}
-
-      {isAdding ? (
-        <div className="rounded-lg border border-slate-200 bg-white p-4">
-          <TicketCategoryForm
-            defaultValues={{ name: '', quantity: 50 }}
-            submitLabel="Add"
-            onSubmit={(values) => createMutation.mutate(values)}
-            onCancel={() => setIsAdding(false)}
-            isSubmitting={createMutation.isPending}
-            submitError={createMutation.error}
-          />
-        </div>
-      ) : (
-        ticketCategories.length > 0 && (
-          <Button variant="secondary" onClick={() => setIsAdding(true)}>
-            Add ticket category
-          </Button>
-        )
-      )}
+      <TicketFormPreview event={event} ticketCategories={ticketCategories} />
     </div>
   );
 }
