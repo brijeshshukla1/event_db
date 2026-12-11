@@ -10,7 +10,7 @@ Organizations sign up, create events, build a public landing page and a registra
 
 | Account | Email | Password |
 |---|---|---|
-| Organization | `TODO` | `TODO` |
+| Organization | `test@gmail.com` | `12345678` |
 
 There is no admin panel, so there is no admin account.
 
